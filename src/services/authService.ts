@@ -1,5 +1,8 @@
 import axios from 'axios';
 import type { AxiosInstance } from 'axios';
+import { instrumentAxios } from '../tracing/http';
+import { endSession, rotateSession } from '../tracing/session';
+import type { Trace } from '../tracing/trace';
 import { API_BASE_URL, API_ENDPOINTS } from '../config/api.config';
 import type {
   AuthenticationDTO,
@@ -33,6 +36,8 @@ class AuthService {
       },
     });
 
+    instrumentAxios(this.api);
+
     // Add request interceptor to attach access token
     this.api.interceptors.request.use(
       (config) => {
@@ -55,7 +60,7 @@ class AuthService {
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
           try {
-            await this.refreshAccessToken();
+            await this.refreshAccessToken(originalRequest.tracingAttempt ? { traceId: originalRequest.tracingAttempt.traceId } : undefined);
             const tokens = this.getStoredTokens();
             if (tokens?.accessToken) {
               originalRequest.headers.Authorization = `Bearer ${tokens.accessToken}`;
@@ -95,6 +100,7 @@ class AuthService {
           userType: response.data.Result.UserType,
         };
         this.storeTokens(tokens);
+        rotateSession();
         this.dispatchAuthChange();
       }
 
@@ -128,6 +134,7 @@ class AuthService {
           userType: response.data.Result.UserType,
         };
         this.storeTokens(tokens);
+        rotateSession();
         this.dispatchAuthChange();
       }
 
@@ -140,7 +147,7 @@ class AuthService {
   /**
    * Refresh the access token using refresh token
    */
-  async refreshAccessToken(): Promise<LoginTokenResponseDTO> {
+  async refreshAccessToken(trace?: Trace): Promise<LoginTokenResponseDTO> {
     const tokens = this.getStoredTokens();
     if (!tokens?.refreshToken) {
       throw new Error('No refresh token available');
@@ -149,7 +156,8 @@ class AuthService {
     try {
       const response = await this.api.post<LoginTokenResponseDTO>(
         API_ENDPOINTS.AUTH.REFRESH_TOKEN,
-        { Value: tokens.refreshToken } as RefreshTokenRequest
+        { Value: tokens.refreshToken } as RefreshTokenRequest,
+        { trace }
       );
 
 
@@ -223,6 +231,7 @@ class AuthService {
   logout(): void {
     localStorage.removeItem(TOKENS_STORAGE_KEY);
     localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+    endSession();
     this.dispatchAuthChange();
   }
 

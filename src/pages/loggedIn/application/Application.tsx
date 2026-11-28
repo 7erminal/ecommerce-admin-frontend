@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Icon } from '@iconify/react';
 import { applicationService } from '../../../services/applicationService';
 import type { ApplicationResp, AddApplication, UpdateApplication, ApplicationFormData } from '../../../../resources/types/applicationTypes';
-import axios from 'axios';
+import { logoutApplication } from '../../../services/applicationLogout';
+import { getReference } from '../../../tracing/http';
+import { ErrorReference } from '../../../components/ErrorReference';
 import { Eyebrow, Panel, EmptyState, primaryBtnClass, ghostBtnClass, dangerBtnClass } from '../../components/PageUi';
 
 const Application: React.FC = () => {
@@ -11,6 +13,7 @@ const Application: React.FC = () => {
     const [showSettings, setShowSettings] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [errorRequestId, setErrorRequestId] = useState<string | undefined>();
     const [editingAppId, setEditingAppId] = useState<string | null>(null);
 
     const [formData, setFormData] = useState<ApplicationFormData>({
@@ -37,7 +40,9 @@ const Application: React.FC = () => {
                 setApplications(response.Result.Data);
             }
             setError(null);
-        } catch  {
+            setErrorRequestId(undefined);
+        } catch (err) {
+            setErrorRequestId(getReference(err)?.requestId);
             setError('Failed to load applications');
         } finally {
             setLoading(false);
@@ -67,9 +72,11 @@ const Application: React.FC = () => {
                 resetForm();
                 setShowAddModal(false);
             } else {
+                setErrorRequestId(getReference(response)?.requestId);
                 setError(response.StatusDesc || 'Failed to add application');
             }
-        } catch  {
+        } catch (err) {
+            setErrorRequestId(getReference(err)?.requestId);
             setError('Failed to add application');
         }
     };
@@ -99,9 +106,11 @@ const Application: React.FC = () => {
                 setShowAddModal(false);
                 setEditingAppId(null);
             } else {
+                setErrorRequestId(getReference(response)?.requestId);
                 setError(response.StatusDesc || 'Failed to update application');
             }
-        } catch  {
+        } catch (err) {
+            setErrorRequestId(getReference(err)?.requestId);
             setError('Failed to update application');
         }
     };
@@ -117,37 +126,20 @@ const Application: React.FC = () => {
             if (response.Success) {
                 fetchApplications();
             } else {
+                setErrorRequestId(getReference(response)?.requestId);
                 setError(response.StatusDesc || 'Failed to delete application');
             }
-        } catch  {
+        } catch (err) {
+            setErrorRequestId(getReference(err)?.requestId);
             setError('Failed to delete application');
         }
     };
 
     const handleLogout = async () => {
         try {
-            const token = sessionStorage.getItem('token');
-            // Call logout API to cancel refresh token
-            await axios.post(
-                `${process.env.REACT_APP_API_URL}/auth/logout`,
-                {},
-                {
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                    }
-                }
-            );
-        } catch  { /* No user-visible action. */ } finally {
-            // Clear tokens regardless of API response
-            sessionStorage.removeItem('token');
-            sessionStorage.removeItem('refreshToken');
-            sessionStorage.removeItem('username');
-            sessionStorage.removeItem('userId');
-            sessionStorage.removeItem('applicationCode');
-            
-            // Redirect to login
-            window.location.href = '/login';
-        }
+            await logoutApplication();
+        } catch { /* Preserve the existing redirect on logout failure. */ }
+        finally { window.location.href = '/login'; }
     };
 
     const resetForm = () => {
@@ -252,9 +244,9 @@ const Application: React.FC = () => {
             {/* Error Message */}
             {error && (
                 <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                    <span>{error}</span>
+                    <span>{error} <ErrorReference requestId={errorRequestId} /></span>
                     <button
-                        onClick={() => setError(null)}
+                        onClick={() => { setError(null); setErrorRequestId(undefined); }}
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-bold hover:bg-red-100"
                     >
                         ✕

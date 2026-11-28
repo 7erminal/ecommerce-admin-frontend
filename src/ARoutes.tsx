@@ -8,12 +8,14 @@ import LoginPage from "./pages/LoginPage";
 // import ProtectedRoute from './components/ProtectedRoute';
 import SignUpPage from "./pages/SignUpPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { ActivityTracking } from "./tracing/ActivityTracking";
 
 
 const ARoutes: React.FC = () => {
   // const appContext = useContext(ApplicationContext);
 
     return <Router>
+              <ActivityTracking />
               <ApplicationProvider>
               <AuthProvider>
                 <Routes>

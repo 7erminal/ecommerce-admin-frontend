@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import AuthContext from "../../resources/providers/AuthContext";
 import LoadingOverlay from "../components/LoadingOverlay";
+import { ErrorReference } from "../components/ErrorReference";
 
 interface LoginFormInputs {
   email: string;
@@ -91,6 +92,7 @@ const LoginPage: React.FC = () => {
             {authContext?.errorMessage && (
               <div className="rounded-xl border border-[#f8b4b4] bg-[#fff1f1] p-3 text-sm text-[#9f1d1d]">
                 {authContext.errorMessage}
+                <div><ErrorReference requestId={authContext.errorRequestId} /></div>
               </div>
             )}
 

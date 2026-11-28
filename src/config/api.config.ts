@@ -3,7 +3,7 @@
  * Change URLs and endpoints in ONE place only
  */
 
-export const API_BASE_URL = 'https://ecommerce.api.readils.com';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://ecommerce.api.readils.com';
 
 export const API_ENDPOINTS = {
   AUTH: {

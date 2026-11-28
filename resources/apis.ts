@@ -1,6 +1,8 @@
 import axios, { type AxiosInstance, type AxiosResponse } from 'axios';
 import { API_BASE_URL } from '../src/config/api.config';
 import { authService } from '../src/services/authService';
+import { instrumentAxios } from '../src/tracing/http';
+import type { Trace } from '../src/tracing/trace';
 
 class Api {
   private axiosInstance: AxiosInstance;
@@ -12,6 +14,8 @@ class Api {
         'Content-Type': 'application/json',
       },
     });
+
+    instrumentAxios(this.axiosInstance);
 
     // Add request interceptor to attach access token
     this.axiosInstance.interceptors.request.use(
@@ -26,36 +30,37 @@ class Api {
     );
   }
 
-  async POST_FORM_DATA<T = any>(endpoint: string, formData: FormData): Promise<AxiosResponse<T>> {
+  async POST_FORM_DATA<T = any>(endpoint: string, formData: FormData, trace?: Trace): Promise<AxiosResponse<T>> {
     const response = await this.axiosInstance.post<T>(endpoint, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      trace,
     });
 
     return response;
   }
 
-  async POST_<T = any>(endpoint: string, params?: any): Promise<AxiosResponse<T>> {
-    const response = await this.axiosInstance.post<T>(endpoint, params);
+  async POST_<T = any>(endpoint: string, params?: any, trace?: Trace): Promise<AxiosResponse<T>> {
+    const response = await this.axiosInstance.post<T>(endpoint, params, { trace });
 
     return response;
   }
 
-  async GET_<T = any>(endpoint: string): Promise<AxiosResponse<T>> {
-    const response = await this.axiosInstance.get<T>(endpoint);
+  async GET_<T = any>(endpoint: string, trace?: Trace): Promise<AxiosResponse<T>> {
+    const response = await this.axiosInstance.get<T>(endpoint, { trace });
 
     return response;
   }
 
-  async PUT_<T = any>(endpoint: string, params?: any): Promise<AxiosResponse<T>> {
-    const response = await this.axiosInstance.put<T>(endpoint, params);
+  async PUT_<T = any>(endpoint: string, params?: any, trace?: Trace): Promise<AxiosResponse<T>> {
+    const response = await this.axiosInstance.put<T>(endpoint, params, { trace });
 
     return response;
   }
 
-  async DELETE<T = any>(endpoint: string, params?: any): Promise<AxiosResponse<T>> {
-    const response = await this.axiosInstance.delete<T>(endpoint, { data: params });
+  async DELETE<T = any>(endpoint: string, params?: any, trace?: Trace): Promise<AxiosResponse<T>> {
+    const response = await this.axiosInstance.delete<T>(endpoint, { data: params, trace });
 
     return response;
   }

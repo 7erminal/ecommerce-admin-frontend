@@ -2,6 +2,8 @@ import React, { type ReactNode, useCallback, useContext, useEffect, useRef, useS
 import AuthContext from './AuthContext';
 import { authService } from '../../src/services/authService';
 import { userService } from '../../src/services/userService';
+import { getReference } from '../../src/tracing/http';
+import { endSession } from '../../src/tracing/session';
 import ApplicationContext from './ApplicationContext';
 import type { LoginResponse, RegisterParams, RegisterResponse, StoredAuthUser, UserData } from '../types/applicationTypes';
 
@@ -13,6 +15,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [refreshToken, setRefreshToken] = useState<string | null>(authService.getRefreshToken());
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [errorRequestId, setErrorRequestId] = useState<string | undefined>();
 
   const applicationContext = useContext(ApplicationContext);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -114,11 +117,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       setLoading(true);
       setErrorMessage('');
+      setErrorRequestId(undefined);
 
       const response = await authService.login({ Email: email, Password: userPassword });
 
       if (!response.Success || !response.Result?.Token) {
         const statusDesc = response.StatusDesc || 'Login failed';
+        setErrorRequestId(getReference(response)?.requestId);
         setErrorMessage(statusDesc);
         return { Success: false, StatusDesc: statusDesc, Result: null };
       }
@@ -144,6 +149,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         Result: response.Result,
       };
     } catch (error: any) {
+      setErrorRequestId(getReference(error)?.requestId);
       const errorMsg = error?.response?.data?.StatusDesc || 'An error occurred during login';
       setErrorMessage(errorMsg);
       return { Success: false, StatusDesc: errorMsg, Result: null };
@@ -238,6 +244,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const logout = () => {
     authService.logout();
     sessionStorage.clear();
+    endSession(); // Preserve the pending rotation after the existing storage clear.
     applicationContext?.clearAll();
 
     setIsAuthenticated(false);
@@ -266,6 +273,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         logout,
         loading,
         errorMessage,
+        errorRequestId,
         setErrorMessage,
       }}
     >

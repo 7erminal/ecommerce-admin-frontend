@@ -13,7 +13,6 @@ class ApplicationService {
   }
 
   async fetchIdTypes(): Promise<IdTypesResponseDTO> {
-    console.log("ID Types url is "+API_ENDPOINTS.ID_TYPES.GET_ALL)
     const response = await Api.GET_<IdTypesResponseDTO>(API_ENDPOINTS.ID_TYPES.GET_ALL);
     return response.data;
   }
@@ -36,7 +35,6 @@ class ApplicationService {
   // Fetch all items from backend using access token
     async fetchItems(): Promise<ItemsResponseDTO> {
         const response = await Api.GET_<ItemsResponseDTO>(API_ENDPOINTS.ITEMS.GET_ALL);
-        console.log('fetchItems response:', response);
         return response.data;
     }
 
@@ -149,14 +147,12 @@ class ApplicationService {
         : API_ENDPOINTS.ORDERS.GET_ALL;
 
       const response = await Api.GET_<any>(endpoint);
-        console.log('fetchOrders response:', response);
         return response.data;
     }
 
     // Fetch order by ID from backend using access token
     async fetchOrder(id: string): Promise<OrderResponseDTO> {
         const response = await Api.GET_<any>(API_ENDPOINTS.ORDERS.GET_BY_ID(id));
-        console.log('fetchOrder response:', response);
         return response.data;
     }
 
@@ -167,13 +163,11 @@ class ApplicationService {
 
     async fetchCustomers(): Promise<CustomersResponse> {
         const response = await Api.GET_<any>(API_ENDPOINTS.CUSTOMERS.GET_ALL);
-        console.log('fetchCustomers response:', response);
         return response.data;
     }
 
     async fetchCustomer(id: string): Promise<CustomerResponse> {
         const response = await Api.GET_<any>(API_ENDPOINTS.CUSTOMERS.GET_BY_ID(id));
-        console.log('fetchCustomer response:', response);
         return response.data;
     }
 
@@ -184,7 +178,6 @@ class ApplicationService {
 
     async fetchUsers(): Promise<UsersResponseDTO> {
         const response = await Api.GET_<any>(API_ENDPOINTS.USER.GET_ALL);
-        console.log('fetchUsers response:', response);
         return response.data;
     }
 
@@ -221,175 +214,146 @@ class ApplicationService {
 
     async fetchApplications(): Promise<ApplicationsResponseDTO> {
         const response = await Api.GET_<ApplicationsResponseDTO>(API_ENDPOINTS.APPLICATIONS.GET_ALL);
-        console.log('[fetchApplications] Response:', response.data);
         return response.data;
     }
 
     async fetchApplicationShops(): Promise<ApplicationShopsResponse> {
       const response = await Api.GET_<ApplicationShopsResponse>(API_ENDPOINTS.APPLICATIONS.GET_SHOPS);
-      console.log('[fetchApplicationShops] Response:', response.data);
       return response.data;
     }
 
     async fetchThemes(): Promise<ThemesResponseDTO> {
         const response = await Api.GET_<ThemesResponseDTO>(API_ENDPOINTS.THEMES.GET_ALL);
-        console.log('[fetchThemes] Response:', response.data);
         return response.data;
     }
 
     async fetchTheme(id: string): Promise<ThemeResponseDTO> {
         const response = await Api.GET_<ThemeResponseDTO>(API_ENDPOINTS.THEMES.GET_BY_ID(id));
-        console.log('[fetchTheme] Response:', response.data);
         return response.data;
     }
 
     async addApplication(payload: AddApplication): Promise<ApplicationResponseDTO> {
       const response = await Api.POST_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.ADD_APPLICATION, payload);
-      console.log('[addApplication] Response:', response.data);
       return response.data;
     }
 
     async updateApplication(id: string, payload: UpdateApplication): Promise<ApplicationResponseDTO> {
       const response = await Api.PUT_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.UPDATE_APPLICATION(id), payload);
-      console.log('[updateApplication] Response:', response.data);
       return response.data;
     }
 
     async updateApplicationTheme(id: string, payload: UpdateApplicationThemePayload): Promise<ApplicationResponseDTO> {
       const response = await Api.PUT_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.UPDATE_THEME(id), payload);
-      console.log('[updateApplicationTheme] Response:', response.data);
       return response.data;
     }
 
     async fetchApplication(id: string): Promise<ApplicationResponseDTO> {
         const response = await Api.GET_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.GET_BY_ID(id));
-        console.log('[fetchApplication] Response:', response.data);
         return response.data;
     }
 
     async deleteApplication(id: string): Promise<StringResponseDTO> {
       const response = await Api.DELETE<StringResponseDTO>(API_ENDPOINTS.APPLICATIONS.DELETE_APPLICATION(id), { Id: id });
-      console.log('[deleteApplication] Response:', response.data);
       return response.data;
     }
 
     async addTheme(payload: AddTheme): Promise<ThemeResponseDTO> {
       const response = await Api.POST_<ThemeResponseDTO>(API_ENDPOINTS.THEMES.ADD_THEME, payload);
-      console.log('[addTheme] Response:', response.data);
       return response.data;
     }
 
     async addThemeConfig(themeId: string, payload: AddThemeConfigPayload): Promise<ThemeResponseDTO> {
       const response = await Api.POST_<ThemeResponseDTO>(API_ENDPOINTS.THEMES.ADD_THEME_CONFIG(themeId), payload);
-      console.log('[addThemeConfig] Response:', response.data);
       return response.data;
     }
 
     async removeTheme(id: string): Promise<ThemeResponseDTO> {
       const response = await Api.DELETE<ThemeResponseDTO>(API_ENDPOINTS.THEMES.REMOVE_THEME(id), { Id: id });
-      console.log('[removeTheme] Response:', response.data);
       return response.data;
     }
 
     async fetchShops(): Promise<ShopsResponse> {
       const response = await Api.GET_<ShopsResponse>(API_ENDPOINTS.SHOPS.GET_ALL);
-      console.log('[fetchShops] Response:', response.data);
       return response.data;
     }
 
     async fetchShop(id: string): Promise<ShopResponse> {
       const response = await Api.GET_<ShopResponse>(API_ENDPOINTS.SHOPS.GET_BY_ID(id));
-      console.log('[fetchShop] Response:', response.data);
       return response.data;
     }
 
     async addShop(payload: ShopRequestDTO): Promise<ShopResponse> {
       const response = await Api.POST_<ShopResponse>(API_ENDPOINTS.SHOPS.ADD_SHOP, payload);
-      console.log('[addShop] Response:', response.data);
       return response.data;
     }
 
     async updateShop(payload: ShopRequestDTO): Promise<ShopResponse> {
       const response = await Api.POST_<ShopResponse>(API_ENDPOINTS.SHOPS.UPDATE_SHOP, payload);
-      console.log('[updateShop] Response:', response.data);
       return response.data;
     }
 
     async deleteShop(payload: { ShopId: string }): Promise<ShopResponse> {
       const response = await Api.POST_<ShopResponse>(API_ENDPOINTS.SHOPS.DELETE_SHOP, payload);
-      console.log('[deleteShop] Response:', response.data);
       return response.data;
     }
 
     async fetchBranchById(id: string): Promise<BranchResponseDTO> {
       const response = await Api.GET_<BranchResponseDTO>(API_ENDPOINTS.BRANCHES.GET_BY_ID(id));
-      console.log('[fetchBranchById] Response:', response.data);
       return response.data;
     }
 
     async fetchBranches(): Promise<BranchesResponseDTO> {
       const response = await Api.GET_<BranchesResponseDTO>(API_ENDPOINTS.BRANCHES.GET_ALL);
-      console.log('[fetchBranches] Response:', response.data);
       return response.data;
     }
 
     async addBranch(payload: BranchRequestDTO): Promise<BranchResponseDTO> {
       const response = await Api.POST_<BranchResponseDTO>(API_ENDPOINTS.BRANCHES.ADD_BRANCH, payload);
-      console.log('[addBranch] Response:', response.data);
       return response.data;
     }
 
     async updateBranch(id: string, payload: BranchRequestDTO): Promise<BranchResponseDTO> {
       const response = await Api.PUT_<BranchResponseDTO>(API_ENDPOINTS.BRANCHES.UPDATE_BRANCH(id), payload);
-      console.log('[updateBranch] Response:', response.data);
       return response.data;
     }
 
     async deleteBranch(id: string): Promise<StringResponseDTO> {
       const response = await Api.DELETE<StringResponseDTO>(API_ENDPOINTS.BRANCHES.DELETE_BRANCH(id));
-      console.log('[deleteBranch] Response:', response.data);
       return response.data;
     }
 
     async addShopBranch(payload: ShopBranchRequestDTO): Promise<ShopResponse> {
       const response = await Api.POST_<ShopResponse>(API_ENDPOINTS.SHOP_BRANCHES.ADD_BRANCH, payload);
-      console.log('[addShopBranch] Response:', response.data);
       return response.data;
     }
 
     async removeShopBranch(payload: ShopBranchRequestDTO): Promise<ShopResponse> {
       const response = await Api.POST_<ShopResponse>(API_ENDPOINTS.SHOP_BRANCHES.REMOVE_BRANCH, payload);
-      console.log('[removeShopBranch] Response:', response.data);
       return response.data;
     }
 
     async addApplicationShop(payload: ApplicationShopRequest): Promise<ApplicationResponseDTO> {
       const response = await Api.POST_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.ADD_SHOP, payload);
-      console.log('[addApplicationShop] Response:', response.data);
       return response.data;
     }
 
     async removeApplicationShop(payload: ApplicationShopRequest): Promise<ApplicationResponseDTO> {
       const response = await Api.POST_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.REMOVE_SHOP, payload);
-      console.log('[removeApplicationShop] Response:', response.data);
       return response.data;
     }
 
     async updateApplicationShopBanner(payload: any): Promise<ApplicationResponseDTO> {
       const response = await Api.PUT_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.UPDATE_SHOP_BANNER, payload);
-      console.log('[updateApplicationShopBanner] Response:', response.data);
       return response.data;
     }
 
     async toggleApplicationShopBanner(payload: any): Promise<ApplicationResponseDTO> {
       const response = await Api.PUT_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.TOGGLE_SHOP_BANNER, payload);
-      console.log('[toggleApplicationShopBanner] Response:', response.data);
       return response.data;
     }
 
     async updateApplicationThemeSettings(payload: any): Promise<ApplicationResponseDTO> {
       const response = await Api.PUT_<ApplicationResponseDTO>(API_ENDPOINTS.APPLICATIONS.UPDATE_APPLICATION_THEME, payload);
-      console.log('[updateApplicationThemeSettings] Response:', response.data);
       return response.data;
     }
 }

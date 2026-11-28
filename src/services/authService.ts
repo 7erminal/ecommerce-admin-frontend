@@ -77,16 +77,13 @@ class AuthService {
    */
   async login(credentials: AuthenticationDTO): Promise<LoginTokenResponseDTO> {
     try {
-      console.log("Attempting login with:", credentials);
       const response = await this.api.post<LoginTokenResponseDTO>(
         API_ENDPOINTS.AUTH.LOGIN,
         credentials
       );
 
-      console.log('Login API response:', response);
       if (response.data.Success == true && response.data.Result?.Token) {
         // Store tokens with expiry times
-        console.log("Tokens response is ", response.data.Result.Token);
         const now = Date.now();
         const tokens: StoredTokens = {
           accessToken: response.data.Result.Token.AccessToken,
@@ -112,13 +109,11 @@ class AuthService {
    */
   async register(credentials: RegisterRequestDTO): Promise<LoginTokenResponseDTO> {
     try {
-      console.log("Registering user with data:", credentials);
       const response = await this.api.post<LoginTokenResponseDTO>(
         API_ENDPOINTS.AUTH.REGISTER,
         credentials
       );
 
-      console.log("Registration API response:", response);
 
       if (response.data.Success == true && response.data.Result?.Token) {
         // Store tokens with expiry times
@@ -150,8 +145,6 @@ class AuthService {
     if (!tokens?.refreshToken) {
       throw new Error('No refresh token available');
     }
-    console.log("Tokens fetched are ", tokens);
-    console.log("Refreshing access token with refresh token:", tokens.refreshToken);
 
     try {
       const response = await this.api.post<LoginTokenResponseDTO>(
@@ -159,7 +152,6 @@ class AuthService {
         { Value: tokens.refreshToken } as RefreshTokenRequest
       );
 
-      console.log("Refresh token API response:", response);
 
       const now = Date.now();
       const updatedTokens: StoredTokens = {
@@ -198,7 +190,6 @@ class AuthService {
     if (!tokens?.refreshTokenExpiresAt) return true;
 
     const now = Date.now();
-    console.log("About to return ", tokens.refreshTokenExpiresAt <= now);
     return tokens.refreshTokenExpiresAt <= now;
   }
 
@@ -254,8 +245,7 @@ class AuthService {
     try {
       const userStr = localStorage.getItem(AUTH_USER_STORAGE_KEY);
       return userStr ? JSON.parse(userStr) : null;
-    } catch (error) {
-      console.error('Error parsing stored auth user:', error);
+    } catch  {
       return null;
     }
   }
@@ -266,10 +256,8 @@ class AuthService {
   getStoredTokens(): StoredTokens | null {
     try {
       const tokensStr = localStorage.getItem(TOKENS_STORAGE_KEY);
-      console.log("Tokens are ", tokensStr);
       return tokensStr ? JSON.parse(tokensStr) : null;
-    } catch (error) {
-      console.error('Error parsing stored tokens:', error);
+    } catch  {
       return null;
     }
   }
@@ -300,7 +288,6 @@ class AuthService {
    * Store tokens in localStorage
    */
   private storeTokens(tokens: StoredTokens): void {
-    console.log("Storing tokens:", tokens);
     localStorage.setItem(TOKENS_STORAGE_KEY, JSON.stringify(tokens));
   }
 

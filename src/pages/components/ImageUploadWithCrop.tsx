@@ -17,11 +17,9 @@ export default function ImageUploadWithCrop({
 
   // This only updates the PREVIEW source — not the final file your form will submit
   function onSelectFile(e: React.ChangeEvent<HTMLInputElement>) {
-    console.log('File input changed:', e.target.files);
     const file = e.target.files?.[0];
     if (!file) return;
 
-    console.log('Selected file:', file);
 
     const reader = new FileReader();
     reader.onload = () => setImgSrc(reader.result as string);

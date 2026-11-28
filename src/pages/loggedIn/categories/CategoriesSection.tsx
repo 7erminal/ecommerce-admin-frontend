@@ -23,7 +23,6 @@ const CategoriesSection: React.FC = () => {
     };
 
     const openEdit = (entry: Category) => {
-        console.log("Editing entry:", entry);
         setEditingId(entry.CategoryId);
         setName(entry.CategoryName);
         setDescription(entry.Description);

@@ -56,8 +56,7 @@ export const useTokenExpiry = () => {
 
     // If access token expired but refresh token valid, refresh it
     if (accessExpired && !refreshExpired) {
-      authService.refreshAccessToken().catch((error) => {
-        console.error('Failed to refresh token:', error);
+      authService.refreshAccessToken().catch(() => {
         authService.logout();
         if (navigate) {
           navigate('/login');
@@ -109,14 +108,12 @@ export const useLogin = () => {
         };
         const response = await authService.login(req);
 
-        console.log('Login response:', response);
         if (response.Success === true && response.Result?.Token) {
           // Navigate to home on successful login
           if (navigate) {
             navigate('/learn/home');
           }
         } else {
-          console.log("Login failed:", response);
           // setError(response.StatusDesc || 'Login failed');
           // if (navigate) {
             navigate2('/learn/home');

@@ -26,22 +26,17 @@ const LoginPage: React.FC = () => {
 
   const onSubmit = async (data: LoginFormInputs) => {
     if (!authContext?.login) {
-      console.error("Login function not available");
       return;
     }
 
-    console.log("Attempting login with:", data);
     const response = await authContext.login(data.email, data.password);
     
     if (response.Success == true) {
-      console.log("Login successful");
       if (response.Result?.Token) {
         localStorage.setItem("authToken", response.Result.Token.AccessToken);
       }
       navigate("/admin");
-    } else {
-      console.error("Login failed:", response.StatusDesc);
-    }
+    } else { /* No user-visible action. */ }
   };
 
   return (

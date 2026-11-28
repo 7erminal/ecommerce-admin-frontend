@@ -32,14 +32,12 @@ const Application: React.FC = () => {
         try {
             setLoading(true);
             const response = await applicationService.fetchApplications();
-            console.log('[Application.tsx fetchApplications] Response:', response);
             
             if (response.Success && response.Result?.Data) {
                 setApplications(response.Result.Data);
             }
             setError(null);
-        } catch (err) {
-            console.error('[Application.tsx fetchApplications] Error:', err);
+        } catch  {
             setError('Failed to load applications');
         } finally {
             setLoading(false);
@@ -63,7 +61,6 @@ const Application: React.FC = () => {
             };
 
             const response = await applicationService.addApplication(payload);
-            console.log('[handleAddApplication] Response:', response);
 
             if (response.Success) {
                 fetchApplications();
@@ -72,8 +69,7 @@ const Application: React.FC = () => {
             } else {
                 setError(response.StatusDesc || 'Failed to add application');
             }
-        } catch (err) {
-            console.error('[handleAddApplication] Error:', err);
+        } catch  {
             setError('Failed to add application');
         }
     };
@@ -96,7 +92,6 @@ const Application: React.FC = () => {
             };
 
             const response = await applicationService.updateApplication(editingAppId || '', payload);
-            console.log('[handleUpdateApplication] Response:', response);
 
             if (response.Success) {
                 fetchApplications();
@@ -106,8 +101,7 @@ const Application: React.FC = () => {
             } else {
                 setError(response.StatusDesc || 'Failed to update application');
             }
-        } catch (err) {
-            console.error('[handleUpdateApplication] Error:', err);
+        } catch  {
             setError('Failed to update application');
         }
     };
@@ -119,15 +113,13 @@ const Application: React.FC = () => {
 
         try {
             const response = await applicationService.deleteApplication(appId);
-            console.log('[handleDeleteApplication] Response:', response);
 
             if (response.Success) {
                 fetchApplications();
             } else {
                 setError(response.StatusDesc || 'Failed to delete application');
             }
-        } catch (err) {
-            console.error('[handleDeleteApplication] Error:', err);
+        } catch  {
             setError('Failed to delete application');
         }
     };
@@ -145,10 +137,7 @@ const Application: React.FC = () => {
                     }
                 }
             );
-            console.log('[handleLogout] Logout successful');
-        } catch (err) {
-            console.error('[handleLogout] Error:', err);
-        } finally {
+        } catch  { /* No user-visible action. */ } finally {
             // Clear tokens regardless of API response
             sessionStorage.removeItem('token');
             sessionStorage.removeItem('refreshToken');

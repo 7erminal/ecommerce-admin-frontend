@@ -49,10 +49,8 @@ const SignUpPage: React.FC = () => {
   }, []);
 
   const onSubmit = async (data: SignupFormInputs) => {
-    console.log("Signup Data:", data);
     
     if (!authContext?.register) {
-      console.error("Register function not available");
       return;
     }
 
@@ -69,12 +67,9 @@ const SignUpPage: React.FC = () => {
     const response = await authContext.register(registerData);
     
     if (response.Success === true) {
-      console.log("Registration successful");
       // Store token or user data if needed, then navigate
       navigate("/login");
-    } else {
-      console.error("Registration failed:", response.StatusDesc);
-    }
+    } else { /* No user-visible action. */ }
   };
 
   return (

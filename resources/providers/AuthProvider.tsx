@@ -19,7 +19,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const fetchUserSession = useCallback(async (userType?: string) => {
     try {
-        console.log("Fetching user session with userType:", userType);
       const data = await userService.fetchUserSession();
 
       if (!data.Success || !data.Result) {
@@ -55,9 +54,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       await applicationContext?.fetchSystemConfigs(data.Result.Customer?.Branch?.BranchId?.toString() || '');
 
 
-    } catch (error) {
-      console.error('Unable to fetch user session:', error);
-    }
+    } catch  { /* No user-visible action. */ }
   }, []);
 
   useEffect(() => {
@@ -118,10 +115,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setLoading(true);
       setErrorMessage('');
 
-      console.log("Attempting login with:", { email, userPassword: '********' });
       const response = await authService.login({ Email: email, Password: userPassword });
 
-      console.log('Login response:', response);
       if (!response.Success || !response.Result?.Token) {
         const statusDesc = response.StatusDesc || 'Login failed';
         setErrorMessage(statusDesc);
@@ -172,8 +167,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         RoleId: data.RoleId,
       });
 
-      console.log("Registration response is ")
-      console.log(response)
 
       if (!response.Success || !response.Result?.Token) {
         const statusDesc = response.StatusDesc || 'Registration failed';
@@ -213,7 +206,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const refreshSession = async (): Promise<boolean> => {
     try {
       if (authService.isRefreshTokenExpired()) {
-        console.log("Refresh token is expired, logging out");
         logout();
         return false;
       }
@@ -221,7 +213,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const response = await authService.refreshAccessToken();
 
       if (!response.Success) {
-        console.log("Failed to refresh access token, logging out");
 
         return false;
       }
@@ -238,8 +229,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       return true;
-    } catch (error) {
-      console.error('Failed to refresh session:', error);
+    } catch  {
       logout();
       return false;
     }

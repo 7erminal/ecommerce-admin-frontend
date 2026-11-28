@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import AuthContext from "../../resources/providers/AuthContext";
 import LoadingOverlay from "../components/LoadingOverlay";
+import { ErrorReference } from "../components/ErrorReference";
 
 interface LoginFormInputs {
   email: string;
@@ -26,22 +27,17 @@ const LoginPage: React.FC = () => {
 
   const onSubmit = async (data: LoginFormInputs) => {
     if (!authContext?.login) {
-      console.error("Login function not available");
       return;
     }
 
-    console.log("Attempting login with:", data);
     const response = await authContext.login(data.email, data.password);
     
     if (response.Success == true) {
-      console.log("Login successful");
       if (response.Result?.Token) {
         localStorage.setItem("authToken", response.Result.Token.AccessToken);
       }
       navigate("/admin");
-    } else {
-      console.error("Login failed:", response.StatusDesc);
-    }
+    } else { /* No user-visible action. */ }
   };
 
   return (
@@ -96,6 +92,7 @@ const LoginPage: React.FC = () => {
             {authContext?.errorMessage && (
               <div className="rounded-xl border border-[#f8b4b4] bg-[#fff1f1] p-3 text-sm text-[#9f1d1d]">
                 {authContext.errorMessage}
+                <div><ErrorReference requestId={authContext.errorRequestId} /></div>
               </div>
             )}
 

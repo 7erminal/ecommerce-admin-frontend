@@ -74,8 +74,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
             StatusDesc: message,
             Result: data_,
         };
-    } catch (err) {
-      console.error('Error fetching system configs: ', err);
+    } catch  {
       setError('Failed to fetch system configs');
       resp = {
         Success: false,
@@ -96,26 +95,19 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         }
 
         setCategories(data.Result);
-    } catch (err) {
-      console.error('Error fetching categories: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const fetchIdTypes = async () => {
     try {
-        console.log("About to fetch ID types")
         const data = await applicationService.fetchIdTypes();
       
-        console.log("Data returned is ")
-        console.log(data)
         if (!data.Success || !data.Result) {
             return;
         }
 
         setIdTypes(data.Result);
-    } catch (err) {
-      console.error('Error fetching ID types: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const fetchFeatures = async () => {
@@ -127,9 +119,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         }
 
         setFeatures(data.Result);
-    } catch (err) {
-      console.error('Error fetching features: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const fetchPurposes = async () => {
@@ -141,9 +131,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         }
 
         setPurposes(data.Result);
-    } catch (err) {
-      console.error('Error fetching purposes: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const fetchItems = async () => {
@@ -156,9 +144,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
 
         setItems(data.Result.Data);
         setItemCount(data.Result.Count);
-    } catch (err) {
-      console.error('Error fetching items: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const fetchOrders = async (order?: string) => {
@@ -170,9 +156,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         }
 
         setOrders(data.Result);
-    } catch (err) {
-      console.error('Error fetching orders: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const fetchOrder = async (orderId: string) => {
@@ -184,9 +168,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         }
 
         setOrder(data.Result);
-    } catch (err) {
-      console.error('Error fetching order: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const placeOrder = async (payload: PlaceOrderPayload): Promise<TransactionsResponseDTO> => {
@@ -196,8 +178,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchOrders();
       }
       return response;
-    } catch (err) {
-      console.error('Error placing order: ', err);
+    } catch  {
       setError('Failed to place order');
       return { Success: false, StatusDesc: 'Failed to place order', Result: null };
     }
@@ -209,9 +190,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       if (response.status === 200 && response.data.StatusCode === 200) {
         setLanguages(response.data.Result);
       }
-    } catch (err) {
-      console.error('Error fetching languages: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const fetchRoles = async () => {
@@ -220,8 +199,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       if (response.Success === true) {
         setRoles(response.Result ?? []);
       }
-    } catch (err) {
-      console.error('Error fetching roles: ', err);
+    } catch  {
       setError('Failed to fetch roles');
     }
   };
@@ -233,8 +211,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchRoles();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding role: ', err);
+    } catch  {
       setError('Failed to add role');
       return { Success: false, StatusDesc: 'Failed to add role', Result: null };
     }
@@ -246,8 +223,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       if (response.Success === true) {
         setActions(response.Result ?? []);
       }
-    } catch (err) {
-      console.error('Error fetching actions: ', err);
+    } catch  {
       setError('Failed to fetch actions');
     }
   };
@@ -258,8 +234,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       if (Array.isArray(response.Result)) {
         setPermissions(response.Result);
       }
-    } catch (err) {
-      console.error('Error fetching permissions: ', err);
+    } catch  {
       setError('Failed to fetch permissions');
     }
   };
@@ -275,8 +250,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchRoles();
       }
       return response;
-    } catch (err) {
-      console.error(`Error ${payload.Action === 'REMOVE' ? 'removing' : 'adding'} permission: `, err);
+    } catch  {
       setError(payload.Action === 'REMOVE' ? 'Failed to remove permission' : 'Failed to add permission');
       return { Success: false, StatusDesc: 'Failed to update role permission', Result: null };
     }
@@ -291,8 +265,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       }
 
       return response;
-    } catch (err) {
-      console.error('Error adding customer: ', err);
+    } catch  {
       setError('Failed to add customer');
       return { Success: false, StatusDesc: 'Failed to add customer', Result: null };
     }
@@ -305,22 +278,18 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       if (response.Success === true) {
         setCustomers(response.Result ?? []);
       }
-    } catch (err) {
-      console.error('Error fetching customers: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const addUser = async (payload: AddUser) => {
     try {
       const response = await applicationService.addUser(payload);
-      console.log("User added")
       if (response.Success === true) {
         await fetchUsers();
       }
 
       return response;
-    } catch (err) {
-      console.error('Error adding user: ', err);
+    } catch  {
       setError('Failed to add user');
       return { Success: false, StatusDesc: 'Failed to add user', Result: null };
     }
@@ -332,9 +301,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       if (response.Success === true) {
         setUsers(response.Result ?? []);
       }
-    } catch (err) {
-      console.error('Error fetching users: ', err);
-    }
+    } catch  { /* No user-visible action. */ }
   };
 
   const addCategory = async (payload: AddCategory) => {
@@ -345,8 +312,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       }
 
       return response;
-    } catch (err) {
-      console.error('Error adding category: ', err);
+    } catch  {
       setError('Failed to add category');
       return { Success: false, StatusDesc: 'Failed to add category', Result: null };
     }
@@ -359,8 +325,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchFeatures();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding feature: ', err);
+    } catch  {
       setError('Failed to add feature');
       return { Success: false, StatusDesc: 'Failed to add feature', Result: null };
     }
@@ -374,8 +339,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       }
 
       return response;
-    } catch (err) {
-      console.error('Error adding purpose: ', err);
+    } catch  {
       setError('Failed to add purpose');
       return { Success: false, StatusDesc: 'Failed to add purpose', Result: null };
     }
@@ -388,8 +352,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchItems();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding item: ', err);
+    } catch  {
       setError('Failed to add item');
       return { Success: false, StatusDesc: 'Failed to add item', Result: null };
     }
@@ -402,8 +365,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchItems();
       }
       return response;
-    } catch (err) {
-      console.error('Error updating item: ', err);
+    } catch  {
       setError('Failed to update item');
       return { Success: false, StatusDesc: 'Failed to update item', Result: null };
     }
@@ -413,8 +375,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
     try {
       const response = await applicationService.uploadItemImage(file);
       return response;
-    } catch (err) {
-      console.error('Error uploading item image: ', err);
+    } catch  {
       setError('Failed to upload item image');
       return { Success: false, StatusDesc: 'Failed to upload item image', Result: null };
     }
@@ -424,8 +385,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
     try {
       const response = await applicationService.uploadSystemImage(file, systemName);
       return response;
-    } catch (err) {
-      console.error('Error uploading system image: ', err);
+    } catch  {
       setError('Failed to upload system image');
       return { Success: false, StatusDesc: 'Failed to upload system image', Result: null };
     }
@@ -435,8 +395,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
     try {
       const response = await applicationService.uploadUserImage(file, systemName);
       return response;
-    } catch (err) {
-      console.error('Error uploading user image: ', err);
+    } catch  {
       setError('Failed to upload user image');
       return { Success: false, StatusDesc: 'Failed to upload user image', Result: null };
     }
@@ -449,8 +408,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         setApplications(response.Result?.Data || []);
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching applications: ', err);
+    } catch  {
       setError('Failed to fetch applications');
       return { Success: false, StatusDesc: 'Failed to fetch applications', Result: null };
     }
@@ -463,8 +421,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         setApplication(response.Result || null);
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching applications: ', err);
+    } catch  {
       setError('Failed to fetch applications');
       return { Success: false, StatusDesc: 'Failed to fetch applications', Result: null };
     }
@@ -474,13 +431,10 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
     try {
       const response = await applicationService.fetchThemes();
       if (response.Success === true) {
-        console.log("About to set themes: ", response.Result);
         setThemes(response.Result || []);
-        console.log("Themes set successfully.");
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching themes: ', err);
+    } catch  {
       setError('Failed to fetch themes');
       return { Success: false, StatusDesc: 'Failed to fetch themes', Result: null };
     }
@@ -493,8 +447,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchApplications();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding application: ', err);
+    } catch  {
       setError('Failed to add application');
       return { Success: false, StatusDesc: 'Failed to add application', Result: null };
     }
@@ -507,8 +460,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchApplications();
       }
       return response;
-    } catch (err) {
-      console.error('Error updating application: ', err);
+    } catch  {
       setError('Failed to update application');
       return { Success: false, StatusDesc: 'Failed to update application', Result: null };
     }
@@ -521,8 +473,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       await fetchApplications();
       }
       return response;
-    } catch (err) {
-      console.error('Error updating application theme: ', err);
+    } catch  {
       setError('Failed to update application theme');
       return { Success: false, StatusDesc: 'Failed to update application theme', Result: null };
     }
@@ -535,8 +486,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchApplications();
       }
       return response;
-    } catch (err) {
-      console.error('Error deleting application: ', err);
+    } catch  {
       setError('Failed to delete application');
       return { Success: false, StatusDesc: 'Failed to delete application', Result: null };
     }
@@ -549,8 +499,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchThemes();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding theme: ', err);
+    } catch  {
       setError('Failed to add theme');
       return { Success: false, StatusDesc: 'Failed to add theme', Result: null };
     }
@@ -563,8 +512,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchThemes();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding theme config: ', err);
+    } catch  {
       setError('Failed to add theme config');
       return { Success: false, StatusDesc: 'Failed to add theme config', Result: null };
     }
@@ -577,8 +525,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
       await fetchThemes();
     }
     return response;
-  } catch (err) {
-    console.error('Error removing theme: ', err);
+  } catch  {
     setError('Failed to remove theme');
     return { Success: false, StatusDesc: 'Failed to remove theme', Result: null };
   }
@@ -591,8 +538,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         setShops(response.Result || []);
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching shops: ', err);
+    } catch  {
       setError('Failed to fetch shops');
       return { Success: false, StatusDesc: 'Failed to fetch shops', Result: [] };
     }
@@ -605,8 +551,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         setShop(response.Result || null);
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching shop: ', err);
+    } catch  {
       setError('Failed to fetch shop');
       return { Success: false, StatusDesc: 'Failed to fetch shop', Result: null };
     }
@@ -619,8 +564,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding shop: ', err);
+    } catch  {
       setError('Failed to add shop');
       return { Success: false, StatusDesc: 'Failed to add shop', Result: null };
     }
@@ -633,8 +577,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error updating shop: ', err);
+    } catch  {
       setError('Failed to update shop');
       return { Success: false, StatusDesc: 'Failed to update shop', Result: null };
     }
@@ -647,8 +590,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error deleting shop: ', err);
+    } catch  {
       setError('Failed to delete shop');
       return { Success: false, StatusDesc: 'Failed to delete shop', Result: null };
     }
@@ -661,8 +603,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         setBranches(response.Result?.Data || []);
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching branches: ', err);
+    } catch  {
       setError('Failed to fetch branches');
       return { Success: false, StatusDesc: 'Failed to fetch branches', Result: null };
     }
@@ -675,8 +616,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         setBranch(response.Result || null);
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching branch by ID: ', err);
+    } catch  {
       setError('Failed to fetch branch by ID');
       return { Success: false, StatusDesc: 'Failed to fetch branch by ID', Result: null };
     }
@@ -689,8 +629,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchBranches();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding branch: ', err);
+    } catch  {
       setError('Failed to add branch');
       return { Success: false, StatusDesc: 'Failed to add branch', Result: null };
     }
@@ -703,8 +642,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchBranches();
       }
       return response;
-    } catch (err) {
-      console.error('Error updating branch: ', err);
+    } catch  {
       setError('Failed to update branch');
       return { Success: false, StatusDesc: 'Failed to update branch', Result: null };
     }
@@ -717,8 +655,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchBranches();
       }
       return response;
-    } catch (err) {
-      console.error('Error deleting branch: ', err);
+    } catch  {
       setError('Failed to delete branch');
       return { Success: false, StatusDesc: 'Failed to delete branch', Result: null };
     }
@@ -731,8 +668,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding branch to shop: ', err);
+    } catch  {
       setError('Failed to add branch to shop');
       return { Success: false, StatusDesc: 'Failed to add branch to shop', Result: null };
     }
@@ -745,8 +681,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error removing branch from shop: ', err);
+    } catch  {
       setError('Failed to remove branch from shop');
       return { Success: false, StatusDesc: 'Failed to remove branch from shop', Result: null };
     }
@@ -760,8 +695,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchApplicationShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error adding shop to application: ', err);
+    } catch  {
       setError('Failed to add shop to application');
       return { Success: false, StatusDesc: 'Failed to add shop to application', Result: null };
     }
@@ -775,8 +709,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchApplicationShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error removing shop from application: ', err);
+    } catch  {
       setError('Failed to remove shop from application');
       return { Success: false, StatusDesc: 'Failed to remove shop from application', Result: null };
     }
@@ -789,8 +722,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         setApplicationShops(response.Result || []);
       }
       return response;
-    } catch (err) {
-      console.error('Error fetching application shops: ', err);
+    } catch  {
       setError('Failed to fetch application shops');
       return { Success: false, StatusDesc: 'Failed to fetch application shops', Result: [] };
     }
@@ -804,8 +736,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchApplicationShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error updating application shop banner: ', err);
+    } catch  {
       setError('Failed to update application shop banner');
       return { Success: false, StatusDesc: 'Failed to update application shop banner', Result: null };
     }
@@ -819,23 +750,20 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchApplicationShops();
       }
       return response;
-    } catch (err) {
-      console.error('Error toggling application shop banner: ', err);
+    } catch  {
       setError('Failed to toggle application shop banner');
       return { Success: false, StatusDesc: 'Failed to toggle application shop banner', Result: null };
     }
   }
 
   const updateApplicationThemeSettings = async (payload: { ApplicationId: string, ThemeColors: string, DefaultFontsize: string }) => {
-    console.log("About to save application theme setting for ", payload.ApplicationId, payload);
     try {
       const response = await applicationService.updateApplicationThemeSettings(payload);
       if (response.Success === true) {
         await fetchApplications();
       }
       return response;
-    } catch (err) {
-      console.error('Error updating application theme settings: ', err);
+    } catch  {
       setError('Failed to update application theme settings');
       return { Success: false, StatusDesc: 'Failed to update application theme settings', Result: null };
     }
@@ -848,8 +776,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchItems();
       }
       return response;
-    } catch (err) {
-      console.error('Error deleting item: ', err);
+    } catch  {
       setError('Failed to delete item');
       return { Success: false, StatusDesc: 'Failed to delete item', Result: null };
     }
@@ -862,8 +789,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchCategories();
       }
       return response;
-    } catch (err) {
-      console.error('Error deleting category: ', err);
+    } catch  {
       setError('Failed to delete category');
       return { Success: false, StatusDesc: 'Failed to delete category', Result: null };
     }
@@ -876,8 +802,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchFeatures();
       }
       return response;
-    } catch (err) {
-      console.error('Error deleting feature: ', err);
+    } catch  {
       setError('Failed to delete feature');
       return { Success: false, StatusDesc: 'Failed to delete feature', Result: null };
     }
@@ -890,8 +815,7 @@ export const ApplicationProvider: React.FC<{ children: ReactNode }> = ({ childre
         await fetchPurposes();
       }
       return response;
-    } catch (err) {
-      console.error('Error deleting purpose: ', err);
+    } catch  {
       setError('Failed to delete purpose');
       return { Success: false, StatusDesc: 'Failed to delete purpose', Result: null };
     }

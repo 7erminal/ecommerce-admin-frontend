@@ -2,6 +2,8 @@ import React, { type ReactNode, useCallback, useContext, useEffect, useRef, useS
 import AuthContext from './AuthContext';
 import { authService } from '../../src/services/authService';
 import { userService } from '../../src/services/userService';
+import { getReference } from '../../src/tracing/http';
+import { endSession } from '../../src/tracing/session';
 import ApplicationContext from './ApplicationContext';
 import type { LoginResponse, RegisterParams, RegisterResponse, StoredAuthUser, UserData } from '../types/applicationTypes';
 
@@ -13,13 +15,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [refreshToken, setRefreshToken] = useState<string | null>(authService.getRefreshToken());
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [errorRequestId, setErrorRequestId] = useState<string | undefined>();
 
   const applicationContext = useContext(ApplicationContext);
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const fetchUserSession = useCallback(async (userType?: string) => {
     try {
-        console.log("Fetching user session with userType:", userType);
       const data = await userService.fetchUserSession();
 
       if (!data.Success || !data.Result) {
@@ -55,9 +57,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       await applicationContext?.fetchSystemConfigs(data.Result.Customer?.Branch?.BranchId?.toString() || '');
 
 
-    } catch (error) {
-      console.error('Unable to fetch user session:', error);
-    }
+    } catch  { /* No user-visible action. */ }
   }, []);
 
   useEffect(() => {
@@ -117,13 +117,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       setLoading(true);
       setErrorMessage('');
+      setErrorRequestId(undefined);
 
-      console.log("Attempting login with:", { email, userPassword: '********' });
       const response = await authService.login({ Email: email, Password: userPassword });
 
-      console.log('Login response:', response);
       if (!response.Success || !response.Result?.Token) {
         const statusDesc = response.StatusDesc || 'Login failed';
+        setErrorRequestId(getReference(response)?.requestId);
         setErrorMessage(statusDesc);
         return { Success: false, StatusDesc: statusDesc, Result: null };
       }
@@ -149,6 +149,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         Result: response.Result,
       };
     } catch (error: any) {
+      setErrorRequestId(getReference(error)?.requestId);
       const errorMsg = error?.response?.data?.StatusDesc || 'An error occurred during login';
       setErrorMessage(errorMsg);
       return { Success: false, StatusDesc: errorMsg, Result: null };
@@ -172,8 +173,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         RoleId: data.RoleId,
       });
 
-      console.log("Registration response is ")
-      console.log(response)
 
       if (!response.Success || !response.Result?.Token) {
         const statusDesc = response.StatusDesc || 'Registration failed';
@@ -213,7 +212,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const refreshSession = async (): Promise<boolean> => {
     try {
       if (authService.isRefreshTokenExpired()) {
-        console.log("Refresh token is expired, logging out");
         logout();
         return false;
       }
@@ -221,7 +219,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const response = await authService.refreshAccessToken();
 
       if (!response.Success) {
-        console.log("Failed to refresh access token, logging out");
 
         return false;
       }
@@ -238,8 +235,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
 
       return true;
-    } catch (error) {
-      console.error('Failed to refresh session:', error);
+    } catch  {
       logout();
       return false;
     }
@@ -248,6 +244,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const logout = () => {
     authService.logout();
     sessionStorage.clear();
+    endSession(); // Preserve the pending rotation after the existing storage clear.
     applicationContext?.clearAll();
 
     setIsAuthenticated(false);
@@ -276,6 +273,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         logout,
         loading,
         errorMessage,
+        errorRequestId,
         setErrorMessage,
       }}
     >

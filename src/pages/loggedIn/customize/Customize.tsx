@@ -156,9 +156,7 @@ const CustomizePage: React.FC = () => {
         setFetchingAppearanceApp(true);
         try {
             await applicationContext?.fetchApplication?.(applicationCode);
-        } catch (error) {
-            console.error("Error fetching application details:", error);
-        } finally {
+        } catch  { /* No user-visible action. */ } finally {
             setFetchingAppearanceApp(false);
         }
     };
@@ -236,7 +234,6 @@ const CustomizePage: React.FC = () => {
         };
         
         const addAppResp = await applicationContext?.addApplication(payload);
-        console.log("Resposne from adding application:", addAppResp);
         if(addAppResp?.Success) {
             setError("");
             setShowError(false);
@@ -344,7 +341,6 @@ const CustomizePage: React.FC = () => {
     };
 
     const openEditAppModal = (app: ApplicationResp) => {
-        console.log("Opening edit modal for application:", app);
         const appData: ApplicationCustomizeFormData = {
             ApplicationName: app.ApplicationName || "",
             ApplicationLogo: app.ApplicationLogo,
@@ -548,16 +544,12 @@ const CustomizePage: React.FC = () => {
     };
 
     const openEditBranchModal = async (branchId: string) => {
-        const userId = authContext?.user?.id;
-        console.log("User ID:", userId);
         // setBranchFormData((prev) => ({ ...prev, BranchManager: Number(userId) || 0 }))
         // const selectedBranch = (applicationContext?.branches ?? []).find((branch) => String(branch.BranchId) === branchId);
         // if (!selectedBranch) {
         //     return;
         // }
-        console.log("About to fetch branch")
         const selectedBranch = await applicationContext?.fetchBranchById(branchId);
-        console.log("Branch fetched")
         if (!selectedBranch?.Result) {
             return;
         }
@@ -575,8 +567,6 @@ const CustomizePage: React.FC = () => {
 
     const handleAddBranch = async () => {
         const userId = authContext?.user?.id;
-        console.log("User ID:", userId);
-        console.log("Number to be set for BranchManager:", Number(userId) || 0)
         setBranchFormData((prev) => ({ ...prev, BranchManager: Number(userId) || 0 }))
         if (!branchFormData.Branch.trim() || !branchFormData.CountryCode.trim()) {
             setError("Branch name and country code are required");
@@ -585,7 +575,6 @@ const CustomizePage: React.FC = () => {
         }
 
         
-        console.log("Form Data for branch:", branchFormData);
         const response = await applicationContext?.addBranch(branchFormData);
         if (!response?.Success) {
             setError(response?.StatusDesc ?? "Failed to add branch");
@@ -643,7 +632,6 @@ const CustomizePage: React.FC = () => {
             return;
         }
 
-        console.log("Branch added to shop successfully");
         applicationContext?.fetchShop(shopId ?? '');
         setShopBranchSelection((prev) => ({ ...prev, [shopId]: "" }));
         setError("");
@@ -657,7 +645,6 @@ const CustomizePage: React.FC = () => {
             setShowError(true);
             return;
         }
-        console.log("Branch removed from shop successfully");
         applicationContext?.fetchShop(shopId ?? '');
         setError("");
         setShowError(false);
@@ -728,7 +715,6 @@ const CustomizePage: React.FC = () => {
     };
 
     const handleSaveAppearance = async () => {
-        console.log("Saving appearance settings:", appearanceSettings);
         
         if (!selectedAppearanceApplication) {
             setError("Please select an application");
@@ -738,7 +724,6 @@ const CustomizePage: React.FC = () => {
 
         try {
             // Save application-level theme colors and font size
-            console.log("About to save application theme settings");
             const updateThemeResp = await applicationContext?.updateApplicationThemeSettings({
                 ApplicationId: selectedAppearanceApplication.ApplicationId ?? "",
                 ThemeColors: appearanceSettings.themeColors.join(","),
@@ -755,12 +740,10 @@ const CustomizePage: React.FC = () => {
             if (applicationContext?.selectedApplication?.ApplicationCode) {
                 await applicationContext?.fetchApplication?.(applicationContext?.selectedApplication?.ApplicationCode);
             }
-            console.log("Appearance settings saved successfully");
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : "Failed to save appearance settings";
             setError(errorMessage);
             setShowError(true);
-            console.error("Error saving appearance:", err);
         }
     };
 
@@ -802,13 +785,11 @@ const CustomizePage: React.FC = () => {
             }
 
             // Refresh application details to reflect saved state
-            console.log("About to fetch application with code:", applicationContext?.selectedApplication?.ApplicationCode);
             await applicationContext?.fetchApplication?.(applicationContext?.selectedApplication?.ApplicationCode ?? "");
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : "Failed to save shop appearance";
             setError(errorMessage);
             setShowError(true);
-            console.error("Error saving shop appearance:", err);
         } finally {
             setSavingShopAppearanceId(null);
         }
@@ -826,8 +807,7 @@ const CustomizePage: React.FC = () => {
                 }
             }
             handleShopAppearanceChange(shopKey, "bannerImages", urls.join(","));
-        } catch (err) {
-            console.error("Error uploading banner images:", err);
+        } catch  {
             setError("Failed to upload one or more banner images");
             setShowError(true);
         }
@@ -1094,7 +1074,6 @@ const CustomizePage: React.FC = () => {
                                 <button
                                     onClick={() => {
                                         const userId = authContext?.user?.id;
-                                        console.log("User ID:", userId);
                                         setBranchFormData((prev) => ({ ...prev, BranchManager: Number(userId) || 0 }))
                                         resetBranchForm();
                                         setShowBranchModal(true);
@@ -1198,9 +1177,7 @@ const CustomizePage: React.FC = () => {
                                                     <button
                                                         onClick={() => {
                                                             setExpandedShopId(isExpanded ? null : shop.ShopId);
-                                                            console.log(`Shop ${shop.ShopId} expanded: ${!isExpanded}`);
                                                             if (!isExpanded) {
-                                                                console.log(`Shop ${shop.ShopId} is now expanded`);
                                                                 applicationContext?.fetchShop(shop.ShopId);
                                                             }
                                                         }}

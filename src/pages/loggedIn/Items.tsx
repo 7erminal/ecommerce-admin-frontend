@@ -71,7 +71,6 @@ const ItemsPage: React.FC = () => {
     }
 
     const setDefaultFormState = () => {
-        console.log("Setting default form state with branch:", applicationContext?.branch);
         defaultFormState.currency = applicationContext?.branch?.Country.Currency.Symbol || "GHS";
     }
 

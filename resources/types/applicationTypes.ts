@@ -43,6 +43,7 @@ export type AuthContextProps = {
   refreshSession: () => Promise<boolean>
   loading: boolean
   errorMessage: string
+  errorRequestId?: string
   setErrorMessage: Dispatch<React.SetStateAction<string>>
 }
 
